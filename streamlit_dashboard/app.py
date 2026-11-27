@@ -1,51 +1,38 @@
-"""
-Panel facing website for the LSTM plus XGBoost precipitation ensemble.
+"""Streamlit front end for the LSTM + XGBoost precipitation ensemble.
 
-Run locally with:
-    cd streamlit_dashboard
-    pip install -r requirements.txt
-    streamlit run app.py
+Run from the project root with the project's virtual environment (the saved
+LSTM needs Keras 3.15 or newer):
 
-Structure:
-    app.py            entry point and navigation
-    theme.py          shared CSS and header helper, matches metrics_dashboard.html
-    inference.py       loads saved model artifacts and runs inference only, no training
-    view_overview.py   landing page
-    view_forecast.py   upload a CSV and get a forecast from the saved ensemble
-    view_performance.py  live evaluation computed from the uploaded file, with a
-                          separate training time reference scorecard
+    .venv\\Scripts\\python.exe -m streamlit run streamlit_dashboard/app.py
+
+Files:
+    app.py               entry point and top navigation
+    nav.py               page registry
+    theme.py             CSS and page header
+    ui.py                shared page components
+    glossary.py          plain-language definitions (glossary page and table tooltips)
+    state.py             cached model loading and metrics
+    inference.py         loads the saved artifacts and runs inference; no training
+    view_overview.py     Home
+    view_forecast.py     Forecast (CSV upload)
+    view_performance.py  Performance
+    view_help.py         Help & Glossary
 """
 
 import streamlit as st
 
-import view_forecast
-import view_overview
-import view_performance
-from inference import ACTIVE_MODEL_NAME
-from theme import apply_theme
-
 st.set_page_config(
     page_title="Precipitation Ensemble",
     layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
+import nav  # noqa: E402  st.Page objects must be created after set_page_config
+import state  # noqa: E402
+from theme import apply_theme  # noqa: E402
+
 apply_theme()
+state.start_background_load()
 
-PAGES = {
-    "Overview": view_overview,
-    "Forecast": view_forecast,
-    "Performance": view_performance,
-}
-
-with st.sidebar:
-    st.markdown("### Precipitation Ensemble")
-    st.caption("LSTM plus XGBoost, inference only site")
-    choice = st.radio("Section", list(PAGES.keys()), label_visibility="collapsed")
-    st.markdown('<hr class="divider">', unsafe_allow_html=True)
-    st.caption(
-        f"Loaded model artifacts: **{ACTIVE_MODEL_NAME}** (from models/{ACTIVE_MODEL_NAME}/). "
-        "This site loads a model that was already trained elsewhere; it does not train "
-        "or tune anything itself."
-    )
-
-PAGES[choice].render()
+page = st.navigation(nav.ALL, position="top")
+page.run()

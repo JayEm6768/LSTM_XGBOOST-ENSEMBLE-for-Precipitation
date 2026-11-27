@@ -4,3 +4,18 @@
 /models
 /predictions
 ~$*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Logs and editor temp files
+*.log
+~WRL*.tmp
+
+# Node
+node_modules/
+
+# Local assistant config
+CLAUDE.md

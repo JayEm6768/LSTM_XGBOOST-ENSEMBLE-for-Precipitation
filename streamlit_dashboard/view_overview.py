@@ -1,24 +1,95 @@
-"""Landing page: what the project is, how the model works, how to use the site."""
+"""Home page: purpose, a three-step guide, file requirements and technical details."""
 
 import streamlit as st
 
-from theme import page_header
+import state
+import ui
 
 
 def render():
-    page_header(
-        eyebrow="Precipitation Forecasting Thesis",
-        title="An LSTM plus XGBoost Ensemble for Daily Precipitation",
-        dek=(
-            "This site is a front end for a trained ensemble model that forecasts daily "
-            "precipitation. It loads a model that was already trained and evaluated offline "
-            "and uses it only to make predictions. No training happens here."
-        ),
+    import nav
+    from view_forecast import sample_csv_bytes
+
+    st.markdown(
+        """
+<div class="hero">
+<p class="eyebrow">Precipitation Forecasting Thesis</p>
+<h1>Forecast tomorrow's rainfall from your own records</h1>
+<p class="dek">Upload a file of past daily rainfall and this site uses a trained LSTM plus
+XGBoost ensemble model to forecast the next day, and shows how accurate that model has been
+on your own data. No coding or technical background needed.</p>
+</div>
+        """,
+        unsafe_allow_html=True,
     )
 
-    col1, col2 = st.columns([3, 2], gap="large")
+    c1, c2, _ = st.columns([1.2, 1, 2])
+    if c1.button("Start a forecast", type="primary", width="stretch"):
+        st.switch_page(nav.FORECAST)
+    if c2.button("How to read the results", width="stretch"):
+        st.switch_page(nav.HELP)
 
-    with col1:
+    ui.section_title("How to use this site in 3 steps")
+    st.markdown(
+        """
+<div class="steps-grid">
+  <div class="step-card"><div class="n">1</div><h4>Prepare your file</h4>
+    <p>A CSV file with two columns, <b>DATE</b> and <b>PRCP</b> (rainfall in inches), one row
+    per day and at least 70 days long. Not sure? Download the sample file below and copy its
+    layout.</p></div>
+  <div class="step-card"><div class="n">2</div><h4>Upload it and read the forecast</h4>
+    <p>Open <b>Forecast</b> at the top of the page and upload your file. The forecast for the
+    next day appears first, followed by a seven-day outlook.</p></div>
+  <div class="step-card"><div class="n">3</div><h4>Check how reliable it is</h4>
+    <p>Open <b>Performance</b> to see how close the model's forecasts were to what actually
+    fell on the days in your file, explained in plain language.</p></div>
+</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown('<hr class="divider">', unsafe_allow_html=True)
+
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        st.markdown(
+            """
+<div class="app-card">
+<h3>What your file needs</h3>
+<p>A CSV with two columns:</p>
+<ul>
+<li><b>DATE</b>, one row per day, in order, with no repeated or skipped days</li>
+<li><b>PRCP</b>, precipitation in inches for that day (use zero for a dry day)</li>
+</ul>
+<p>At least seventy consecutive days are required, since each forecast looks back
+over the prior seventy days of data. More history lets the site also check the
+model's predictions against days you already know the outcome for.</p>
+</div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with right:
+        st.markdown(
+            """
+<div class="app-card">
+<h3>Try it with a sample file</h3>
+<p>No data at hand? This sample has 90 days in the correct layout. Download it, then upload
+it on the Forecast page to see how the site works.</p>
+</div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.download_button(
+            "Download a sample CSV",
+            data=sample_csv_bytes(),
+            file_name="sample_precipitation.csv",
+            mime="text/csv",
+            width="stretch",
+        )
+
+    with st.expander(
+        "Technical details for reviewers: how the model works and what this site does"
+    ):
         st.markdown(
             """
 <div class="app-card">
@@ -44,7 +115,6 @@ inches before it is shown.</p>
             """,
             unsafe_allow_html=True,
         )
-
         st.markdown(
             """
 <div class="app-card">
@@ -62,23 +132,9 @@ how the model performs in general before trusting a forecast on your own data.</
             """,
             unsafe_allow_html=True,
         )
-
-    with col2:
-        st.markdown(
-            """
-<div class="app-card">
-<h3>What your file needs</h3>
-<p>A CSV with two columns:</p>
-<ul>
-<li><b>DATE</b>, one row per day, in order, with no repeated or skipped days</li>
-<li><b>PRCP</b>, precipitation in inches for that day (use zero for a dry day)</li>
-</ul>
-<p>At least seventy consecutive days are required, since each forecast looks back
-over the prior seventy days of data. More history lets the site also check the
-model's predictions against days you already know the outcome for.</p>
-</div>
-            """,
-            unsafe_allow_html=True,
+        st.caption(
+            f"Loaded model artifacts: {state.inference.ACTIVE_MODEL_NAME} "
+            f"(from models/{state.inference.ACTIVE_MODEL_NAME}/)."
         )
 
     st.markdown(

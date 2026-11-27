@@ -1,0 +1,9 @@
+line-length = 100
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# Long user-facing strings and inline CSS are easier to edit on one line.
+ignore = ["E501"]
+
+[format]
+quote-style = "double"
